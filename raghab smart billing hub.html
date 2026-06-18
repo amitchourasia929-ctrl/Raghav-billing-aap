@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raghav Smart billing Hub</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    margin:0;
+    padding:5px;
+}
+
+.bill{
+    width:78mm;
+    margin:auto;
+}
+
+.center{
+    text-align:center;
+}
+
+h3{
+    margin:2px 0;
+}
+
+hr{
+    border:none;
+    border-top:1px dashed #000;
+    margin:4px 0;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12px;
+}
+
+#itemTable{
+    table-layout:fixed;
+}
+
+th{
+    border-bottom:1px dashed #000;
+    padding:4px 2px;
+    text-align:center;
+}
+
+#itemTable td{
+    border-bottom:1px dashed #000;
+    padding:4px 2px;
+    text-align:center;
+}
+
+#itemTable td:nth-child(2),
+#itemTable th:nth-child(2){
+    text-align:left;
+    word-wrap:break-word;
+    overflow-wrap:break-word;
+}
+
+input{
+    width:100%;
+    border:none;
+    outline:none;
+    background:transparent;
+    font-size:12px;
+    box-sizing:border-box;
+}
+
+select{
+    width:100%;
+    border:none;
+    outline:none;
+    background:transparent;
+    font-size:12px;
+    appearance:none;
+    -webkit-appearance:none;
+    -moz-appearance:none;
+}
+
+.total{
+    text-align:center;
+    font-size:20px;
+    font-weight:bold;
+    margin:8px 0;
+}
+
+.footer{
+    text-align:center;
+    margin-top:8px;
+    font-size:12px;
+    line-height:18px;
+}
+
+button{
+    width:100%;
+    padding:8px;
+    margin-top:5px;
+    cursor:pointer;
+}
+
+small{
+    font-size:9px;
+}
+
+@media print{
+
+button{
+display:none;
+}
+
+body{
+margin:0;
+padding:0;
+}
+
+select{
+appearance:none;
+-webkit-appearance:none;
+-moz-appearance:none;
+}
+
+}
+</style>
+</head>
+
+<body>
+
+<div class="bill">
+
+<div class="center">
+<h3>Raghav Smart Billing Hub</h3>
+<div>Mobile : 7000308418</div>
+<div> P.G. College Road Chhindwara </div>
+<div>Wolesale  / Retailer</div>
+</div>
+
+<hr>
+
+<div class="center">
+<b>Date & Time :</b>
+<span id="dateTime"></span>
+</div>
+
+<hr>
+
+<table>
+<tr>
+<td width="30%"><b>Customer</b></td>
+<td><input type="text" placeholder="Customer Name"></td>
+</tr>
+
+<tr>
+<td><b>Mobile</b></td>
+<td><input type="text" placeholder="Customer Mobile"></td>
+</tr>
+</table>
+
+<hr>
+
+<table id="itemTable">
+
+<tr>
+<th width="5%">SN</th>
+<th width="45%">ITEM NAME</th>
+<th width="15%">RATE</th>
+<th width="15%">QTY<br><small>Qty</small></th>
+<th width="20%">AMOUNT<br><small>Amount</small></th>
+</tr>
+
+<tr>
+
+<td>1</td>
+
+<td>
+<select onchange="setRate(this)">
+<option value="">Select Item</option>
+<option data-rate="0">Ladies belt</option>
+<option data-rate="0">Gents belt</option>
+<option data-rate="0">Belt</option>
+<option data-rate="0">Gents purs</option>
+<option data-rate="0"> purs</option>
+<option data-rate="0"> Ladies goggles  </option>
+<option data-rate="0">Gents goggles  </option>
+<option data-rate="0">Goggles  </option>
+<option data-rate="0">Card holder</option>
+<option data-rate="0">Army Buckle</option>
+<option data-rate="0">Auto lockBuckle</option>
+<option data-rate="0">Buckle</option>
+<option data-rate="0">Child belt</option>
+<option data-rate="0">Child goggle</option>
+<option data-rate="0">Other</option>
+
+
+
+
+
+
+
+</select>
+</td>
+
+<td>
+<input type="number" class="rate">
+</td>
+
+<td>
+<input type="number"
+class="qty"
+value="1"
+onkeyup="calculate(this)"
+onchange="calculate(this)">
+</td>
+
+<td>
+<input type="number"
+class="amt"
+readonly>
+</td>
+
+</tr>
+
+</table>
+
+<br>
+
+<button onclick="addItem()">+ Add Item</button>
+
+<hr>
+
+<div class="total">
+TOTAL ₹ <span id="grandTotal">0.00</span>
+</div>
+
+<hr>
+
+
+
+<hr>
+
+<div class="footer">
+<b>Thank You! Visit Again</b>
+<br><br>
+Software Developer
+<br>
+<b>Amit Chourasia</b>
+<br>
+7000308418
+</div>
+
+<button onclick="window.print()">🖨 Print Invoice</button>
+
+</div>
+
+<script>
+
+function updateDateTime(){
+let now = new Date();
+document.getElementById("dateTime").innerHTML =
+now.toLocaleString();
+}
+updateDateTime();
+
+function setRate(select){
+
+let row = select.parentNode.parentNode;
+
+let rateBox = row.querySelector(".rate");
+
+rateBox.value =
+select.options[select.selectedIndex].getAttribute("data-rate");
+
+calculate(rateBox);
+
+}
+
+function calculate(element){
+
+let row = element.parentNode.parentNode;
+
+let rate =
+parseFloat(row.querySelector(".rate").value) || 0;
+
+let qty =
+parseFloat(row.querySelector(".qty").value) || 0;
+
+let amount = rate * qty;
+
+row.querySelector(".amt").value =
+amount.toFixed(2);
+
+grandTotal();
+
+}
+
+function grandTotal(){
+
+let total = 0;
+
+document.querySelectorAll(".amt").forEach(function(item){
+
+total += parseFloat(item.value) || 0;
+
+});
+
+document.getElementById("grandTotal").innerHTML =
+total.toFixed(2);
+
+}
+
+function addItem(){
+
+let table = document.getElementById("itemTable");
+
+let rowCount = table.rows.length;
+
+let row = table.insertRow();
+
+row.innerHTML = `
+<td>${rowCount}</td>
+
+<td>
+<select onchange="setRate(this)">
+<option value="">Select Item</option>
+<option data-rate="0">Ladies belt</option>
+<option data-rate="0">Gents belt</option>
+<option data-rate="0">Gents purs</option>
+<option data-rate="0">Goggles </option>
+<option data-rate="0">Card holder</option>
+<option data-rate="0">Buckle</option>
+<option data-rate="0">Child belt</option>
+<option data-rate="0">Child goggle</option>
+<option data-rate="0">Belt</option>
+<option data-rate="0">purs</option>
+<option data-rate="0">Other</option>
+
+
+
+</select>
+</td>
+
+<td>
+<input type="number" class="rate">
+</td>
+
+<td>
+<input type="number"
+class="qty"
+value="1"
+onkeyup="calculate(this)"
+onchange="calculate(this)">
+</td>
+
+<td>
+<input type="number"
+class="amt"
+readonly>
+</td>
+`;
+
+}
+
+</script>
+
+</body>
+</html>
+
